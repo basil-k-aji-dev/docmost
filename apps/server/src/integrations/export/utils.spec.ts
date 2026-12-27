@@ -1,4 +1,4 @@
-import { buildTree, getSafePageTitle } from './utils';
+import { buildTree, getSafePageTitle, replaceInternalLinks } from './utils';
 
 const page = (title: string, parentPageId: string | null = null) =>
   ({ id: title, slugId: title, title, parentPageId }) as any;
@@ -48,5 +48,36 @@ describe('buildTree', () => {
       'x'.repeat(255),
       `${'x'.repeat(251)} (1)`,
     ]);
+  });
+});
+
+describe('replaceInternalLinks', () => {
+  const linkDoc = (href: string) => ({
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'setup',
+            marks: [{ type: 'link', attrs: { href } }],
+          },
+        ],
+      },
+    ],
+  });
+
+  const exportedHref = (json: any) =>
+    json.content[0].content[0].marks[0].attrs.href;
+
+  it('keeps the heading anchor of a link to an exported page', () => {
+    const json = replaceInternalLinks(
+      linkDoc('https://docs.example.com/s/eng/p/setup-abc123#install'),
+      { abc123: 'Setup.md' },
+      'Guide.md',
+    );
+
+    expect(exportedHref(json)).toBe('Setup.md#install');
   });
 });

@@ -76,7 +76,12 @@ export function replaceInternalLinks(
   doc.descendants((node: Node) => {
     for (const mark of node.marks) {
       if (mark.type.name === 'link' && mark.attrs.href) {
-        const match = mark.attrs.href.match(INTERNAL_LINK_REGEX);
+        const fragmentStart = mark.attrs.href.indexOf('#');
+        const fragment =
+          fragmentStart === -1 ? '' : mark.attrs.href.slice(fragmentStart);
+        const match = mark.attrs.href
+          .slice(0, mark.attrs.href.length - fragment.length)
+          .match(INTERNAL_LINK_REGEX);
         if (match) {
           const markLink = mark.attrs.href;
 
@@ -94,7 +99,7 @@ export function replaceInternalLinks(
           const relativePath = computeRelativePath(currentPagePath, localPath);
 
           //@ts-expect-error
-          mark.attrs.href = relativePath;
+          mark.attrs.href = relativePath + fragment;
           //@ts-expect-error
           mark.attrs.target = '_self';
           if (node.isText) {
