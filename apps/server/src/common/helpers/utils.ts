@@ -71,7 +71,7 @@ export function parseRedisUrl(redisUrl: string): RedisConfig {
       : undefined;
 
   return {
-    host: hostname,
+    host: hostname.replace(/^\[(.*)\]$/, '$1'),
     port: portInt,
     username: username ? decodeURIComponent(username) : undefined,
     password: password ? decodeURIComponent(password) : undefined,
